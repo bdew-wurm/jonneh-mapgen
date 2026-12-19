@@ -35,17 +35,21 @@ public final class MapViewer {
         if (Files.notExists(config.getOutputDirectory())) {
             Files.createDirectory(config.getOutputDirectory(), (FileAttribute<?>[]) new FileAttribute[0]);
         }
+
         copyResources(config);
+
         MapViewer.LOGGER.log(Level.INFO, "Loading map data");
         final ZoneInfo zoneInfo = ZoneInfo.load(config);
         final int size = renderer.load(zoneInfo.getDeeds(), zoneInfo.getBridgeParts(), zoneInfo.getFocusZones(), zoneInfo.getHwNodes()) / config.getSectionSize();
+
         saveData(config.getOutputDirectory(), zoneInfo.getDeeds(), zoneInfo.getFocusZones(), config, size);
+
         MapViewer.LOGGER.log(Level.INFO, "Saving 3d map");
-        renderer.save(config.getOutputDirectory().resolve("sections-3d"), Renderer.Type.NORMAL);
+        renderer.save(config.getOutputDirectory().resolve("sections-3d"), config.isGenerateFullMap(), Renderer.Type.NORMAL);
         MapViewer.LOGGER.log(Level.INFO, "Saving flat map");
-        renderer.save(config.getOutputDirectory().resolve("sections-flat"), Renderer.Type.FLAT);
+        renderer.save(config.getOutputDirectory().resolve("sections-flat"), config.isGenerateFullMap(), Renderer.Type.FLAT);
         MapViewer.LOGGER.log(Level.INFO, "Saving road map");
-        renderer.save(config.getOutputDirectory().resolve("sections-roads"), Renderer.Type.ROADS);
+        renderer.save(config.getOutputDirectory().resolve("sections-roads"), config.isGenerateFullMap(), Renderer.Type.ROADS);
         MapViewer.LOGGER.log(Level.INFO, "Done");
     }
 

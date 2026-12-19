@@ -172,20 +172,28 @@ public final class Renderer {
         return img;
     }
 
-    public void save(final Path path, final Type type) throws IOException {
+    public void save(final Path path, final boolean generateFullMap, final Type type) throws IOException {
         if (Files.notExists(path)) {
             Files.createDirectory(path, (FileAttribute<?>[]) new FileAttribute[0]);
         }
         final BufferedImage img = this.render(type);
+
+        if (generateFullMap) {
+            try (final OutputStream out = Files.newOutputStream(path.resolve("full.png"))) {
+                Renderer.LOGGER.log(Level.INFO, "Writing full image to " + path.resolve("full.png"));
+                ImageIO.write(img, "PNG", out);
+            }
+        }
+
         final BufferedImage[][] parts = split(img, this.config.getSectionSize());
         for (int s = parts.length, x = 0; x < s; ++x) {
             for (int y = 0; y < s; ++y) {
-                overwriteIfChanged(parts[x][y], path.resolve(String.valueOf(x) + "." + y + ".png"), x, y);
+                overwriteIfChanged(parts[x][y], path.resolve(String.format("%d.%d.png", x, y)), String.format("%d:%d", x, y));
             }
         }
     }
 
-    private static void overwriteIfChanged(final BufferedImage img, final Path path, final int sx, final int sy) throws IOException {
+    private static void overwriteIfChanged(final BufferedImage img, final Path path, final String section) throws IOException {
         boolean changed = true;
         if (Files.exists(path)) {
             try {
@@ -216,7 +224,7 @@ public final class Renderer {
         }
         if (changed) {
             try (final OutputStream out = Files.newOutputStream(path)) {
-                Renderer.LOGGER.log(Level.INFO, "[Over]writing section " + sx + ", " + sy);
+                Renderer.LOGGER.log(Level.INFO, "[Over]writing section: " + section);
                 ImageIO.write(img, "PNG", out);
             }
         }

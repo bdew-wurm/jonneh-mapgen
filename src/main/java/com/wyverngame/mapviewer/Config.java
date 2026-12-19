@@ -13,14 +13,16 @@ public final class Config {
     private final boolean showDeeds;
     private final boolean showDeedBorders3d;
     private final boolean showDeedBordersFlat;
+    private final boolean generateFullMap;
 
-    private Config(final Path mapDirectory, final Path outputDirectory, final int sectionSize, final boolean showDeeds, final boolean showDeedBorders3d, final boolean showDeedBordersFlat) {
+    private Config(final Path mapDirectory, final Path outputDirectory, final int sectionSize, final boolean showDeeds, final boolean showDeedBorders3d, final boolean showDeedBordersFlat, final boolean generateFullMap) {
         this.mapDirectory = mapDirectory;
         this.outputDirectory = outputDirectory;
         this.sectionSize = sectionSize;
         this.showDeeds = showDeeds;
         this.showDeedBorders3d = showDeedBorders3d;
         this.showDeedBordersFlat = showDeedBordersFlat;
+        this.generateFullMap = generateFullMap;
     }
 
     public Path getMapDirectory() {
@@ -47,6 +49,10 @@ public final class Config {
         return this.showDeedBordersFlat;
     }
 
+    public boolean isGenerateFullMap() {
+        return this.generateFullMap;
+    }
+
     public static Config load(final Path path) throws IOException {
         try (final BufferedReader reader = Files.newBufferedReader(path)) {
             Path mapDirectory = null;
@@ -55,6 +61,7 @@ public final class Config {
             boolean showDeeds = true;
             boolean showDeedBorders3d = false;
             boolean showDeedBordersFlat = true;
+            boolean generateFullMap = false;
             for (String line = reader.readLine(); line != null; line = reader.readLine()) {
                 if (!line.startsWith("#")) {
                     final String[] parts = line.split("\\s+=\\s+", 2);
@@ -85,11 +92,15 @@ public final class Config {
                                 mapDirectory = Paths.get(parts[1]);
                                 break;
                             }
+                            case "GENERATE_FULL_MAP": {
+                                generateFullMap = Boolean.parseBoolean(parts[1]);
+                                break;
+                            }
                         }
                     }
                 }
             }
-            return new Config(mapDirectory, outputDirectory, sectionSize, showDeeds, showDeedBorders3d, showDeedBordersFlat);
+            return new Config(mapDirectory, outputDirectory, sectionSize, showDeeds, showDeedBorders3d, showDeedBordersFlat, generateFullMap);
         }
     }
 }
